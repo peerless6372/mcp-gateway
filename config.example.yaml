@@ -1,0 +1,94 @@
+# MCP Gateway 配置示例
+
+server:
+  port: 8080
+  # 可选：启用 HTTPS
+  # tls:
+  #   cert: /path/to/cert.pem
+  #   key: /path/to/key.pem
+
+# 模型配置
+models:
+  - name: qwen
+    provider: bailian
+    api_key: ${BAILIAN_API_KEY}
+    base_url: https://dashscope.aliyuncs.com/api/v1
+    
+  - name: glm
+    provider: zhipu
+    api_key: ${ZHIPU_API_KEY}
+    base_url: https://open.bigmodel.cn/api/paas/v4
+    
+  - name: kimi
+    provider: moonshot
+    api_key: ${MOONSHOT_API_KEY}
+    base_url: https://api.moonshot.cn/v1
+
+# 工具配置
+tools:
+  # 天气查询示例
+  - name: weather
+    description: 查询实时天气信息
+    endpoint: https://wttr.in/{location}?format=j1
+    method: GET
+    timeout: 10s
+    params:
+      - name: location
+        type: string
+        required: true
+        description: 城市名称（支持中文或英文）
+        example: beijing
+
+  # HTTP 请求示例
+  - name: http_request
+    description: 发送自定义 HTTP 请求
+    endpoint: ${target_url}
+    method: ${method}
+    headers:
+      Content-Type: application/json
+      Authorization: Bearer ${api_token}
+    params:
+      - name: target_url
+        type: string
+        required: true
+        description: 目标 URL
+      - name: method
+        type: string
+        required: false
+        default: GET
+        description: HTTP 方法
+      - name: api_token
+        type: string
+        required: false
+        description: API Token
+
+# 安全配置
+security:
+  # API Key 认证（可选）
+  api_keys:
+    - ${GATEWAY_API_KEY}
+  
+  # 速率限制
+  rate_limit:
+    enabled: true
+    requests_per_minute: 100
+    burst: 20
+  
+  # CORS 配置
+  cors:
+    enabled: true
+    allow_origins:
+      - "*"
+    allow_methods:
+      - GET
+      - POST
+      - OPTIONS
+    allow_headers:
+      - Content-Type
+      - Authorization
+
+# 日志配置
+logging:
+  level: info  # debug, info, warn, error
+  format: json # json, console
+  output: stdout # stdout, stderr, /path/to/file.log
